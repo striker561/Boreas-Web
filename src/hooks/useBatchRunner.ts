@@ -3,8 +3,6 @@ import { BoreasError } from "../api/client";
 import { createBoreasJob } from "../api/jobs";
 import { useBatch } from "../state/batchStore";
 
-const UPLOAD_GAP_MS = 13000;
-
 export function useBatchRunner() {
   const { state, dispatch } = useBatch();
   const runningRef = useRef(false);
@@ -20,8 +18,8 @@ export function useBatchRunner() {
 
     for (let index = 0; index < pending.length; index++) {
       const item = pending[index]!;
-      if (index > 0) {
-        await sleep(UPLOAD_GAP_MS);
+      if (index > 0 && state.uploadGapMs > 0) {
+        await sleep(state.uploadGapMs);
       }
 
       const startedAt = performance.now();
@@ -67,7 +65,13 @@ export function useBatchRunner() {
         warning: `High poll count (${totalPolls}). Boreas limits reads to 5/min — prefer SSE.`,
       });
     }
-  }, [state.items, state.isRunning, state.selectedId, dispatch]);
+  }, [
+    state.items,
+    state.isRunning,
+    state.selectedId,
+    state.uploadGapMs,
+    dispatch,
+  ]);
 
   return {
     runBatch,

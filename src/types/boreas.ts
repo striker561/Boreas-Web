@@ -58,6 +58,12 @@ export interface HealthWorkers {
   background_removal: number;
 }
 
+export interface HealthSseStreams {
+  active_streams: number;
+  tracked_jobs: number;
+  listener_running: boolean;
+}
+
 export interface HealthLimits {
   api_rate_limit: string;
   upload_rate_limit: string;
@@ -72,6 +78,7 @@ export interface HealthReport {
   arq: HealthDependencyStatus;
   queue_depths: Record<string, number>;
   staged_uploads: number;
+  sse_streams?: HealthSseStreams;
   workers: HealthWorkers;
   limits: HealthLimits;
 }
@@ -137,6 +144,7 @@ export interface BatchState {
   selectedId: string | null;
   updateMode: UpdateMode;
   pollIntervalMs: number;
+  uploadGapMs: number;
   isRunning: boolean;
   rateLimitWarning: string | null;
 }
@@ -151,6 +159,7 @@ export type BatchAction =
   | { type: "SELECT_ITEM"; id: string | null }
   | { type: "SET_UPDATE_MODE"; mode: UpdateMode }
   | { type: "SET_POLL_INTERVAL"; ms: number }
+  | { type: "SET_UPLOAD_GAP"; ms: number }
   | { type: "SET_RUNNING"; running: boolean }
   | { type: "SET_RATE_LIMIT_WARNING"; warning: string | null }
   | { type: "ITEM_UPLOAD_START"; id: string; startedAt: number }

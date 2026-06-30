@@ -52,6 +52,25 @@ export function HealthPanel({ health }: HealthPanelProps) {
           tone={health.arq.reachable ? "ok" : "bad"}
         />
         <Kv label="staged_uploads" value={health.staged_uploads} />
+        {health.sse_streams && (
+          <>
+            <Kv
+              label="sse.active_streams"
+              value={health.sse_streams.active_streams}
+            />
+            <Kv
+              label="sse.tracked_jobs"
+              value={health.sse_streams.tracked_jobs}
+            />
+            <Kv
+              label="sse.listener"
+              value={
+                health.sse_streams.listener_running ? "running" : "stopped"
+              }
+              tone={health.sse_streams.listener_running ? "ok" : "bad"}
+            />
+          </>
+        )}
         {Object.entries(health.queue_depths).map(([name, depth]) => (
           <Kv key={name} label={`queue.${name}`} value={depth} />
         ))}

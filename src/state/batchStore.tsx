@@ -88,6 +88,8 @@ function batchReducer(state: BatchState, action: BatchAction): BatchState {
       return { ...state, updateMode: action.mode };
     case "SET_POLL_INTERVAL":
       return { ...state, pollIntervalMs: action.ms };
+    case "SET_UPLOAD_GAP":
+      return { ...state, uploadGapMs: action.ms };
     case "SET_RUNNING":
       return { ...state, isRunning: action.running };
     case "SET_RATE_LIMIT_WARNING":
@@ -152,6 +154,7 @@ const initialState: BatchState = {
   selectedId: null,
   updateMode: "both",
   pollIntervalMs: 3000,
+  uploadGapMs: 13000,
   isRunning: false,
   rateLimitWarning: null,
 };
