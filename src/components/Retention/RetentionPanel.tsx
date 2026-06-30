@@ -50,8 +50,8 @@ export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
   ).length;
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>result URL retention validation</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Retention</h3>
       <p className={styles.intro}>
         Completed jobs are saved to IndexedDB with their presigned result URL.
         Probes run every 5 minutes (Range GET) to verify Boreas deletes results
@@ -73,28 +73,28 @@ export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
       <div className={styles.toolbar}>
         <button
           type="button"
-          className={styles.btn}
+          className="dev-btn"
           disabled={sweep.isPending || records.length === 0}
           onClick={() => sweep.mutate()}
         >
-          {sweep.isPending ? "probing…" : "probe all now"}
+          {sweep.isPending ? "Probing…" : "Probe all"}
         </button>
         <button
           type="button"
-          className={styles.btn}
+          className="dev-btn"
           disabled={clear.isPending || records.length === 0}
           onClick={() => {
             if (window.confirm("Clear all retention records from IndexedDB?"))
               clear.mutate();
           }}
         >
-          clear IndexedDB
+          Clear IndexedDB
         </button>
       </div>
 
-      {isLoading && <p className={styles.empty}>Loading IndexedDB…</p>}
+      {isLoading && <p className="dev-empty">Loading IndexedDB…</p>}
       {!isLoading && records.length === 0 && (
-        <p className={styles.empty}>
+        <p className="dev-empty">
           No records yet. Complete a job on the workbench — result URLs are
           persisted automatically.
         </p>
@@ -177,7 +177,7 @@ function RetentionRow({
       <td>
         <button
           type="button"
-          className={styles.btn}
+          className="dev-btn"
           disabled={deleting}
           onClick={onDelete}
         >

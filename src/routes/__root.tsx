@@ -9,47 +9,51 @@ export function RootShell() {
   return (
     <div className="app">
       <header className={styles.topBar}>
-        <div className={styles.left}>
+        <div className={styles.brand}>
           <img src="/logo.png" alt="Boreas" className={styles.logo} />
-          <span className={`${styles.dot} ${styles[connection]}`} aria-hidden />
-          <div>
-            <div className={styles.title}>Boreas Debug Workbench</div>
-            <div className={styles.subtitle}>
-              background removal API debugger
-            </div>
+          <div className={styles.brandText}>
+            <div className={styles.title}>Boreas</div>
+            <div className={styles.subtitle}>debug workbench</div>
           </div>
-          <nav className={styles.nav}>
+          <nav className={styles.nav} aria-label="Main">
             <Link
               to="/"
               className={styles.navLink}
               activeProps={{ className: styles.navLinkActive }}
             >
-              workbench
+              Workbench
             </Link>
             <Link
               to="/retention"
               className={styles.navLink}
               activeProps={{ className: styles.navLinkActive }}
             >
-              retention
+              Retention
             </Link>
           </nav>
         </div>
-        <div className={styles.right}>
-          <span className={styles.mono}>api: {API_BASE}</span>
-          <span className={styles.mono}>status: {connection}</span>
-          {error && <span className={styles.mono}>err: {error}</span>}
+
+        <div className={styles.statusBar}>
+          <span className={styles.pill}>
+            <span
+              className={`${styles.dot} ${styles[connection]}`}
+              aria-hidden
+            />
+            {connection}
+          </span>
+          <span className={styles.pill}>api {API_BASE}</span>
           {lastChecked != null && lastChecked > 0 && (
-            <span className={styles.mono}>
-              checked: {new Date(lastChecked).toLocaleTimeString()}
+            <span className={styles.pill}>
+              {new Date(lastChecked).toLocaleTimeString()}
             </span>
           )}
+          {error && <span className={styles.pillError}>{error}</span>}
           <button
             type="button"
             className={styles.refreshBtn}
             onClick={() => refresh()}
           >
-            refresh health
+            Refresh
           </button>
         </div>
       </header>

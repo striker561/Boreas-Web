@@ -13,9 +13,9 @@ export function RawJsonPanel({ item }: RawJsonPanelProps) {
 
   if (!item) {
     return (
-      <section className={styles.panel}>
-        <div className={styles.heading}>raw JSON</div>
-        <p className={styles.empty}>Select a job to inspect payloads.</p>
+      <section className="dev-panel">
+        <h3 className="dev-heading">JSON</h3>
+        <p className="dev-empty">Select a result card to inspect payloads.</p>
       </section>
     );
   }
@@ -38,8 +38,8 @@ export function RawJsonPanel({ item }: RawJsonPanelProps) {
           });
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>raw JSON — {item.meta.filename}</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">JSON · {item.meta.filename}</h3>
       <div className={styles.tabs}>
         <button
           type="button"

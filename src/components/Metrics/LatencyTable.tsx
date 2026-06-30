@@ -43,16 +43,16 @@ export function LatencyTable() {
 
   if (state.items.length === 0) {
     return (
-      <section className={styles.panel}>
-        <div className={styles.heading}>latency</div>
-        <p className={styles.empty}>No data yet.</p>
+      <section className="dev-panel">
+        <h3 className="dev-heading">Latency</h3>
+        <p className="dev-empty">No data yet.</p>
       </section>
     );
   }
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>latency</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Latency</h3>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>

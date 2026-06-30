@@ -8,29 +8,29 @@ export function BatchControls() {
   const { runBatch, canRun } = useBatchRunner();
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>batch controls</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Controls</h3>
       <div className={styles.row}>
         <button
           type="button"
-          className={styles.btnPrimary}
+          className="dev-btn-primary"
           disabled={!canRun}
           onClick={() => void runBatch()}
         >
-          {state.isRunning ? "running…" : "run batch"}
+          {state.isRunning ? "Running…" : "Run batch"}
         </button>
         <button
           type="button"
-          className={styles.btn}
+          className="dev-btn"
           disabled={state.items.length === 0 || state.isRunning}
           onClick={() => dispatch({ type: "CLEAR_ALL" })}
         >
-          clear all
+          Clear
         </button>
-        <div className={styles.field}>
-          <label htmlFor="update-mode">update mode</label>
+        <label className={styles.field}>
+          <span className="dev-label">Mode</span>
           <select
-            id="update-mode"
+            className="dev-select"
             value={state.updateMode}
             onChange={(e) =>
               dispatch({
@@ -39,15 +39,15 @@ export function BatchControls() {
               })
             }
           >
-            <option value="both">both (SSE + poll)</option>
+            <option value="both">SSE + poll</option>
             <option value="sse">SSE only</option>
-            <option value="poll">poll only</option>
+            <option value="poll">Poll only</option>
           </select>
-        </div>
-        <div className={styles.field}>
-          <label htmlFor="poll-interval">poll interval (ms)</label>
+        </label>
+        <label className={styles.field}>
+          <span className="dev-label">Poll ms</span>
           <input
-            id="poll-interval"
+            className="dev-input"
             type="number"
             min={2000}
             max={10000}
@@ -60,14 +60,13 @@ export function BatchControls() {
               })
             }
           />
-        </div>
+        </label>
       </div>
       {state.rateLimitWarning && (
-        <div className={styles.warning}>{state.rateLimitWarning}</div>
+        <div className="dev-callout">{state.rateLimitWarning}</div>
       )}
-      <p className={styles.hint}>
-        Uploads run sequentially (~13s gap) to stay under 5/min limit. SSE
-        preferred over polling for job updates.
+      <p className="dev-hint">
+        Sequential uploads (~13s gap). 5 req/min limit. Prefer SSE over polling.
       </p>
     </section>
   );

@@ -17,19 +17,21 @@ const TRACKED_STATUSES: JobStatus[] = [
 export function SsePollCompare({ item }: SsePollCompareProps) {
   if (!item) {
     return (
-      <section className={styles.panel}>
-        <div className={styles.heading}>SSE vs poll</div>
-        <p className={styles.empty}>Select a job to compare update channels.</p>
+      <section className="dev-panel">
+        <h3 className="dev-heading">SSE vs Poll</h3>
+        <p className="dev-empty">Select a result card to compare channels.</p>
       </section>
     );
   }
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>
-        SSE vs poll — {item.meta.filename} (polls: {item.pollCount}, sse:{" "}
-        {item.sseEventCount})
-      </div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">
+        SSE vs Poll · {item.meta.filename}
+        <span className={styles.counts}>
+          {item.pollCount} polls · {item.sseEventCount} sse
+        </span>
+      </h3>
 
       <table className={styles.compareTable}>
         <thead>

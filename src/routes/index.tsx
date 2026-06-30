@@ -26,13 +26,15 @@ function WorkbenchInner() {
   return (
     <main className="main">
       <div className="column">
+        <h2 className="col-title">Pipeline</h2>
         <HealthPanel health={health} />
         <MultiDropZone />
         <BatchControls />
         <ComparisonGrid />
         <LatencyTable />
       </div>
-      <div className="column">
+      <div className="column column-sticky">
+        <h2 className="col-title">Inspector</h2>
         <StageTimeline item={selected} />
         <SsePollCompare item={selected} />
         <RawJsonPanel item={selected} />

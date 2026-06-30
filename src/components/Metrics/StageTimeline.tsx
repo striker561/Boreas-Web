@@ -11,9 +11,9 @@ interface StageTimelineProps {
 export function StageTimeline({ item }: StageTimelineProps) {
   if (!item) {
     return (
-      <section className={styles.panel}>
-        <div className={styles.heading}>stage timeline</div>
-        <p className={styles.meta}>Select a job to view stage breakdown.</p>
+      <section className="dev-panel">
+        <h3 className="dev-heading">Timeline</h3>
+        <p className="dev-empty">Select a result card to inspect stages.</p>
       </section>
     );
   }
@@ -41,10 +41,8 @@ export function StageTimeline({ item }: StageTimelineProps) {
   const isFailed = item.status === "failed" || item.status === "error";
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>
-        stage timeline — {item.meta.filename}
-      </div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Timeline · {item.meta.filename}</h3>
       <div className={styles.timeline}>
         {STAGES.map((stage) => {
           const ms = stageMs[stage];
@@ -115,9 +113,7 @@ export function StageTimeline({ item }: StageTimelineProps) {
         </div>
       )}
       {item.error && (
-        <div className={styles.meta} style={{ color: "#dc2626" }}>
-          {item.error}
-        </div>
+        <div className={`${styles.meta} ${styles.error}`}>{item.error}</div>
       )}
     </section>
   );

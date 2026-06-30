@@ -1,55 +1,14 @@
-.logs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.logPanel {
-  border: 1px solid #d4d4d8;
-  background: #fafafa;
-  max-height: 280px;
-  overflow-y: auto;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
-}
-
-.logHeader {
-  padding: 6px 10px;
-  background: #f4f4f5;
-  border-bottom: 1px solid #d4d4d8;
-  font-size: 11px;
-  font-weight: 600;
-  position: sticky;
-  top: 0;
-}
-
-.logEntry {
-  padding: 6px 10px;
-  border-bottom: 1px solid #e4e4e7;
-  line-height: 1.4;
-}
-
-.logEntry:hover {
-  background: #fff;
-}
-
-.time {
-  color: #71717a;
-}
-
-.status {
-  color: #18181b;
-  font-weight: 600;
-}
-
-.lag {
-  color: #b45309;
+.counts {
+  font-weight: 400;
+  color: var(--text-muted);
   margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
 }
 
 .compareTable {
   width: 100%;
-  margin-top: 12px;
+  margin-bottom: 12px;
   border-collapse: collapse;
   font-size: 11px;
 }
@@ -57,37 +16,73 @@
 .compareTable th,
 .compareTable td {
   padding: 6px 8px;
-  border: 1px solid #e4e4e7;
+  border: 1px solid var(--border);
   text-align: left;
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 .compareTable th {
-  background: #f4f4f5;
-}
-
-.panel {
-  background: #fff;
-  border: 1px solid #d4d4d8;
-  padding: 12px;
-}
-
-.heading {
-  font-size: 11px;
-  font-weight: 600;
+  background: var(--surface-raised);
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #71717a;
-  margin-bottom: 10px;
+  color: var(--text-muted);
 }
 
-.empty {
-  font-size: 12px;
-  color: #71717a;
+.logs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.logPanel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.logHeader {
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  position: sticky;
+  top: 0;
+}
+
+.logEntry {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.logEntry:hover {
+  background: var(--surface);
+}
+
+.time {
+  color: var(--text-dim);
+}
+
+.status {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.lag {
+  color: var(--amber);
 }
 
 .faster {
-  color: #16a34a;
+  color: var(--green);
 }
 
 @media (max-width: 900px) {

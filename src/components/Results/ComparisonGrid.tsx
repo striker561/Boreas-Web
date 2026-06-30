@@ -7,18 +7,18 @@ export function ComparisonGrid() {
 
   if (state.items.length === 0) {
     return (
-      <section className={styles.panel}>
-        <div className={styles.heading}>results</div>
-        <p className={styles.empty}>
-          No images queued. Drop files above to compare removal across types.
+      <section className="dev-panel">
+        <h3 className="dev-heading">Results</h3>
+        <p className="dev-empty">
+          Drop images above to compare removal across types.
         </p>
       </section>
     );
   }
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>results ({state.items.length})</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Results ({state.items.length})</h3>
       <div className={styles.grid}>
         {state.items.map((item) => (
           <ResultCard

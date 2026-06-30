@@ -51,8 +51,8 @@ export function MultiDropZone() {
   );
 
   return (
-    <section className={styles.panel}>
-      <div className={styles.heading}>upload queue</div>
+    <section className="dev-panel">
+      <h3 className="dev-heading">Upload</h3>
       <div
         className={`${styles.dropZone} ${dragActive ? styles.dropZoneActive : ""}`}
         onDragOver={(e) => {

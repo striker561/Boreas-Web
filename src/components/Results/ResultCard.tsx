@@ -41,7 +41,9 @@ export function ResultCard({ item, selected, onSelect }: ResultCardProps) {
         <span className={styles.filename} title={item.meta.filename}>
           {item.meta.filename}
         </span>
-        <span className={statusBadgeClass(item.status)}>{item.status}</span>
+        <span className={`${styles.badge} ${statusBadgeClass(item.status)}`}>
+          {item.status}
+        </span>
       </div>
       <div className={styles.previews}>
         <div className={styles.previewCell}>
@@ -56,7 +58,7 @@ export function ResultCard({ item, selected, onSelect }: ResultCardProps) {
               alt={`Result: ${item.meta.filename}`}
             />
           ) : (
-            <span style={{ fontSize: 11, color: "#a1a1aa" }}>pending</span>
+            <span className={styles.pending}>pending</span>
           )}
         </div>
       </div>
