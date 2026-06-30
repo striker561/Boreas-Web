@@ -1,0 +1,110 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #d4d4d8;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  height: 28px;
+  width: auto;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  font-size: 12px;
+  color: #71717a;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.connected {
+  background: #16a34a;
+}
+
+.degraded {
+  background: #ca8a04;
+}
+
+.disconnected {
+  background: #dc2626;
+}
+
+.checking {
+  background: #a1a1aa;
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  color: #52525b;
+}
+
+.refreshBtn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border: 1px solid #d4d4d8;
+  background: #fff;
+  cursor: pointer;
+}
+
+.refreshBtn:hover {
+  background: #f4f4f5;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 16px;
+}
+
+.navLink {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #52525b;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.navLink:hover {
+  background: #f4f4f5;
+}
+
+.navLinkActive {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #18181b;
+  text-decoration: none;
+  border: 1px solid #d4d4d8;
+  background: #f4f4f5;
+  font-weight: 600;
+}
