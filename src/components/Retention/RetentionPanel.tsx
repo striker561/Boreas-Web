@@ -4,7 +4,7 @@ import {
   useRetentionRecords,
   useRetentionSweep,
 } from "../../queries/retention";
-import { formatExpiryCountdown } from "../../lib/retention";
+import { formatExpiryCountdown, formatProbeCheck } from "../../lib/retention";
 import type { RetentionRecord, RetentionStatus } from "../../types/retention";
 import styles from "./RetentionPanel.module.css";
 
@@ -15,9 +15,9 @@ interface RetentionPanelProps {
 const STATUS_LABEL: Record<RetentionStatus, string> = {
   monitoring: "monitoring",
   accessible: "accessible",
-  expired_confirmed: "expired (confirmed)",
-  claim_failed: "claim failed — still accessible",
-  probe_error: "probe error",
+  expired_confirmed: "expired",
+  claim_failed: "claim failed",
+  probe_error: "CORS blocked",
 };
 
 function statusClass(status: RetentionStatus): string {
@@ -35,6 +35,16 @@ function statusClass(status: RetentionStatus): string {
   }
 }
 
+function fmtCompactDate(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 1_000_000_000_000) return "—";
+  return new Date(ms).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
   const { data: records = [], isLoading } = useRetentionRecords();
   const sweep = useRetentionSweep();
@@ -48,17 +58,17 @@ export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
   const monitoring = records.filter(
     (r) => r.status === "monitoring" || r.status === "accessible",
   ).length;
+  const corsBlocked = records.filter((r) => r.status === "probe_error").length;
 
   return (
     <section className="dev-panel">
       <h3 className="dev-heading">Retention</h3>
       <p className={styles.intro}>
-        Completed jobs are saved to IndexedDB with their presigned result URL.
-        Probes run every 5 minutes (Range GET) to verify Boreas deletes results
-        after <strong>{ttlSeconds}s</strong> ({Math.round(ttlSeconds / 60)}{" "}
-        min). A record marked <em>expired (confirmed)</em> means the URL
-        returned non-2xx after the expected expiry window — validating the
-        lifecycle claim.
+        Completed jobs are saved to IndexedDB. Expiry is read from the presigned
+        URL (<code>X-Amz-Date</code> + <code>X-Amz-Expires</code>, typically{" "}
+        {ttlSeconds}s). Browser probes to R2 often fail with{" "}
+        <strong>CORS</strong> — open the result link in a new tab to verify
+        manually, or add CORS rules on the bucket.
       </p>
 
       <div className={styles.summary}>
@@ -68,6 +78,7 @@ export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
           confirmed expired: {confirmed}
         </span>
         <span className={styles.summaryItem}>claim failed: {failed}</span>
+        <span className={styles.summaryItem}>CORS blocked: {corsBlocked}</span>
       </div>
 
       <div className={styles.toolbar}>
@@ -105,14 +116,11 @@ export function RetentionPanel({ ttlSeconds }: RetentionPanelProps) {
           <table className={styles.table}>
             <thead>
               <tr>
-                <th>filename</th>
-                <th>job_id</th>
-                <th>completed</th>
-                <th>expires in</th>
-                <th>status</th>
-                <th>checks</th>
-                <th>result_url</th>
-                <th></th>
+                <th className={styles.colFile}>File</th>
+                <th className={styles.colExpiry}>Expiry</th>
+                <th className={styles.colStatus}>Status</th>
+                <th className={styles.colProbes}>Probes</th>
+                <th className={styles.colActions}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -142,47 +150,75 @@ function RetentionRow({
   deleting: boolean;
 }) {
   const lastChecks = record.checks.slice(-3);
+  const expiresAt = record.urlExpiresAt ?? record.expectedExpiryAt;
+  const countdown = formatExpiryCountdown(expiresAt);
+  const pastExpiry = countdown === "past expiry";
 
   return (
     <tr>
-      <td>{record.filename}</td>
-      <td>{record.jobId.slice(0, 8)}…</td>
-      <td>{new Date(record.completedAt).toLocaleString()}</td>
-      <td>{formatExpiryCountdown(record.expectedExpiryAt)}</td>
-      <td className={statusClass(record.status)}>
-        {STATUS_LABEL[record.status]}
+      <td>
+        <div className={styles.cellPrimary} title={record.filename}>
+          {record.filename}
+        </div>
+        <div className={styles.cellSecondary}>{record.jobId.slice(0, 8)}…</div>
       </td>
       <td>
-        <ul className={styles.checkList}>
-          {lastChecks.length === 0 && <li>—</li>}
+        <div
+          className={`${styles.cellPrimary} ${pastExpiry ? styles.countdownPast : styles.countdown}`}
+        >
+          {countdown}
+        </div>
+        <div className={styles.cellSecondary}>
+          url {fmtCompactDate(expiresAt)}
+        </div>
+        <div className={styles.cellSecondary}>
+          done {fmtCompactDate(record.completedAt)}
+        </div>
+      </td>
+      <td>
+        <span className={`${styles.statusBadge} ${statusClass(record.status)}`}>
+          {STATUS_LABEL[record.status]}
+        </span>
+      </td>
+      <td>
+        <ul className={styles.probeList}>
+          {lastChecks.length === 0 && (
+            <li className={styles.probeEmpty}>no probes yet</li>
+          )}
           {lastChecks.map((c, i) => (
             <li key={i}>
-              {new Date(c.at).toLocaleTimeString()} {c.httpStatus ?? "ERR"}{" "}
-              {c.accessible ? "ok" : "gone"}
+              <span className={styles.probeTime}>
+                {new Date(c.at).toLocaleTimeString(undefined, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  second: "2-digit",
+                })}
+              </span>
+              <span className={styles.probeResult}>{formatProbeCheck(c)}</span>
             </li>
           ))}
         </ul>
       </td>
       <td>
-        <a
-          className={styles.url}
-          href={record.resultUrl}
-          target="_blank"
-          rel="noreferrer"
-          title={record.resultUrl}
-        >
-          {record.resultUrl}
-        </a>
-      </td>
-      <td>
-        <button
-          type="button"
-          className="dev-btn"
-          disabled={deleting}
-          onClick={onDelete}
-        >
-          remove
-        </button>
+        <div className={styles.actions}>
+          <a
+            className={styles.linkBtn}
+            href={record.resultUrl}
+            target="_blank"
+            rel="noreferrer"
+            title={record.resultUrl}
+          >
+            open
+          </a>
+          <button
+            type="button"
+            className={styles.removeBtn}
+            disabled={deleting}
+            onClick={onDelete}
+          >
+            remove
+          </button>
+        </div>
       </td>
     </tr>
   );

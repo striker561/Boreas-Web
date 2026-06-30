@@ -1,5 +1,8 @@
 import { appendRetentionCheck, getAllRetentionRecords } from "./db";
+import { formatProbeCheck, isCorsOrNetworkProbeFailure } from "./probeCheck";
 import type { RetentionCheck } from "../types/retention";
+
+export { formatProbeCheck };
 
 export async function probeResultUrl(url: string): Promise<RetentionCheck> {
   const at = Date.now();
@@ -17,11 +20,16 @@ export async function probeResultUrl(url: string): Promise<RetentionCheck> {
       accessible,
     };
   } catch (err) {
+    const corsBlocked = isCorsOrNetworkProbeFailure(err);
     return {
       at,
       httpStatus: null,
       accessible: false,
-      error: err instanceof Error ? err.message : "probe failed",
+      error: corsBlocked
+        ? "CORS blocked — browser cannot fetch R2 URL directly"
+        : err instanceof Error
+          ? err.message
+          : "probe failed",
     };
   }
 }
@@ -49,6 +57,7 @@ export function msUntilExpiry(expectedExpiryAt: number): number {
 }
 
 export function formatExpiryCountdown(expectedExpiryAt: number): string {
+  if (!isPlausibleExpiry(expectedExpiryAt)) return "—";
   const ms = msUntilExpiry(expectedExpiryAt);
   if (ms === 0) return "past expiry";
   const mins = Math.floor(ms / 60_000);
@@ -59,4 +68,8 @@ export function formatExpiryCountdown(expectedExpiryAt: number): string {
     return `${hrs}h ${remMins}m`;
   }
   return `${mins}m ${secs}s`;
+}
+
+function isPlausibleExpiry(ms: number): boolean {
+  return ms >= 1_000_000_000_000;
 }

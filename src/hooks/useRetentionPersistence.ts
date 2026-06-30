@@ -23,7 +23,7 @@ export function useRetentionPersistence(ttlSeconds: number) {
         jobId: item.jobId,
         resultUrl: item.job.result_url,
         filename: item.meta.filename,
-        completedAt: item.completedAt ?? Date.now(),
+        completedAt: Date.parse(item.job.updated_at) || Date.now(),
         ttlSeconds,
       }).then(() => {
         void queryClient.invalidateQueries({ queryKey: queryKeys.retention });

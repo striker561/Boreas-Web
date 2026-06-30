@@ -19,6 +19,7 @@ export interface RetentionRecord {
   filename: string;
   completedAt: number;
   expectedExpiryAt: number;
+  urlExpiresAt: number | null;
   ttlSeconds: number;
   checks: RetentionCheck[];
   lastCheckAt: number | null;

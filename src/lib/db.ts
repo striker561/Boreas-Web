@@ -1,3 +1,8 @@
+import {
+  completedAtFromUrlExpiry,
+  isPlausibleEpochMs,
+  parsePresignedUrlExpiry,
+} from "./presignedUrl";
 import type {
   NewRetentionRecord,
   RetentionCheck,
@@ -45,30 +50,79 @@ function deriveStatus(
   return "monitoring";
 }
 
-export async function saveRetentionRecord(
-  input: NewRetentionRecord,
-): Promise<RetentionRecord> {
-  const db = await openDb();
-  const record: RetentionRecord = {
+/** Fix records that stored performance.now() instead of Date.now(). */
+export function repairRetentionRecord(
+  record: RetentionRecord,
+): RetentionRecord {
+  const urlExpiresAt = parsePresignedUrlExpiry(record.resultUrl);
+  let completedAt = record.completedAt;
+
+  if (!isPlausibleEpochMs(completedAt)) {
+    completedAt =
+      urlExpiresAt != null
+        ? completedAtFromUrlExpiry(urlExpiresAt, record.ttlSeconds)
+        : Date.now();
+  }
+
+  const expectedExpiryAt =
+    urlExpiresAt ?? completedAt + record.ttlSeconds * 1000;
+  const lastCheck = record.checks.at(-1);
+  const status = lastCheck
+    ? deriveStatus({ ...record, completedAt, expectedExpiryAt }, lastCheck)
+    : record.status;
+
+  return {
+    ...record,
+    completedAt,
+    expectedExpiryAt,
+    urlExpiresAt: urlExpiresAt ?? record.urlExpiresAt ?? null,
+    status,
+  };
+}
+
+function buildRecord(input: NewRetentionRecord): RetentionRecord {
+  const urlExpiresAt = parsePresignedUrlExpiry(input.resultUrl);
+  let completedAt = input.completedAt;
+
+  if (!isPlausibleEpochMs(completedAt)) {
+    completedAt =
+      urlExpiresAt != null
+        ? completedAtFromUrlExpiry(urlExpiresAt, input.ttlSeconds)
+        : Date.now();
+  }
+
+  const expectedExpiryAt =
+    urlExpiresAt ?? completedAt + input.ttlSeconds * 1000;
+
+  return {
     id: input.jobId,
     jobId: input.jobId,
     resultUrl: input.resultUrl,
     filename: input.filename,
-    completedAt: input.completedAt,
+    completedAt,
     ttlSeconds: input.ttlSeconds,
-    expectedExpiryAt: input.completedAt + input.ttlSeconds * 1000,
+    expectedExpiryAt,
+    urlExpiresAt,
     checks: [],
     lastCheckAt: null,
     status: "monitoring",
   };
+}
+
+export async function saveRetentionRecord(
+  input: NewRetentionRecord,
+): Promise<RetentionRecord> {
+  const db = await openDb();
+  const record = buildRecord(input);
 
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
     const store = tx.objectStore(STORE);
     const getReq = store.get(record.id);
     getReq.onsuccess = () => {
-      if (getReq.result) {
-        resolve(getReq.result as RetentionRecord);
+      const existing = getReq.result as RetentionRecord | undefined;
+      if (existing) {
+        resolve(repairRetentionRecord(existing));
         return;
       }
       const putReq = store.put(record);
@@ -79,6 +133,16 @@ export async function saveRetentionRecord(
   });
 }
 
+async function persistRecord(record: RetentionRecord): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, "readwrite");
+    const putReq = tx.objectStore(STORE).put(record);
+    putReq.onsuccess = () => resolve();
+    putReq.onerror = () => reject(putReq.error);
+  });
+}
+
 export async function getAllRetentionRecords(): Promise<RetentionRecord[]> {
   const db = await openDb();
   return new Promise((resolve, reject) => {
@@ -86,10 +150,25 @@ export async function getAllRetentionRecords(): Promise<RetentionRecord[]> {
     const store = tx.objectStore(STORE);
     const request = store.getAll();
     request.onsuccess = () => {
-      const records = (request.result as RetentionRecord[]).sort(
-        (a, b) => b.completedAt - a.completedAt,
-      );
-      resolve(records);
+      const raw = request.result as RetentionRecord[];
+      const repaired = raw.map(repairRetentionRecord);
+
+      void (async () => {
+        for (let i = 0; i < raw.length; i++) {
+          const before = raw[i]!;
+          const after = repaired[i]!;
+          if (
+            before.completedAt !== after.completedAt ||
+            before.expectedExpiryAt !== after.expectedExpiryAt ||
+            before.status !== after.status
+          ) {
+            await persistRecord(after);
+          }
+        }
+      })();
+
+      repaired.sort((a, b) => b.completedAt - a.completedAt);
+      resolve(repaired);
     };
     request.onerror = () => reject(request.error);
   });
@@ -105,11 +184,12 @@ export async function appendRetentionCheck(
     const store = tx.objectStore(STORE);
     const getReq = store.get(id);
     getReq.onsuccess = () => {
-      const record = getReq.result as RetentionRecord | undefined;
-      if (!record) {
+      const raw = getReq.result as RetentionRecord | undefined;
+      if (!raw) {
         resolve(null);
         return;
       }
+      const record = repairRetentionRecord(raw);
       const updated: RetentionRecord = {
         ...record,
         checks: [...record.checks, check],
